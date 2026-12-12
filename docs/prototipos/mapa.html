@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es" data-estilo="moderno">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mizzo mapa de misiones</title>
+<meta name="claude:search" content="Prototipo interactivo de Mizzo: un mapa de barrio con misiones marcadas por la inicial de cada persona. Al pasar el mouse se ve la descripción, al hacer clic se abre la tarjeta para completar la misión, trazar la ruta o aceptar un encargo. Tiene un estilo moderno nocturno y otro de mapa antiguo en pergamino.">
+<link rel="stylesheet" href="mizzo.css">
+<style>
+html,body{height:100%}
+body{display:grid;grid-template-rows:auto minmax(0,1fr)}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px max(16px,2vw);background:var(--panel);border-bottom:1px solid var(--linea)}
+.logo{font:700 26px/1 var(--fd);display:flex;align-items:center;gap:8px;text-decoration:none}
+.logo i{width:14px;height:14px;border-radius:50% 50% 50% 2px;rotate:-45deg;background:var(--acento);display:inline-block}
+.nivel{display:flex;align-items:center;gap:10px;flex:1 1 220px;max-width:360px}
+.nv{font:700 15px var(--fd);white-space:nowrap}
+.barra{flex:1;height:10px;border-radius:6px;background:var(--panel2);overflow:hidden;border:1px solid var(--linea)}
+.barra b{display:block;height:100%;width:var(--p);background:var(--acento);transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.xpt{font-size:14px;color:var(--mute);white-space:nowrap}
+.estilo{margin-left:auto;display:flex;border:1px solid var(--linea);border-radius:10px;overflow:hidden}
+.estilo button{min-height:40px;padding:0 14px;border:0;background:none;cursor:pointer;font-weight:600}
+.estilo button[aria-pressed=true]{background:var(--acento);color:#fff}
+main{display:grid;grid-template-columns:330px minmax(0,1fr);min-height:0}
+aside{background:var(--panel);border-right:1px solid var(--linea);overflow:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+aside h2{font-size:22px}
+.filtros{display:flex;gap:6px;flex-wrap:wrap}
+.filtros button{min-height:36px;padding:0 12px;border-radius:20px;border:1px solid var(--linea);background:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:14px}
+.filtros button[aria-pressed=true]{background:var(--panel2);border-color:var(--ink)}
+.filtros .avatar{width:20px;height:20px;font-size:11px}
+.lista{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lista li button{width:100%;text-align:start;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;border-radius:10px;border:1px solid var(--linea);background:var(--panel2);cursor:pointer}
+.lista li.hecha button{opacity:.55}
+.lista li.hecha .lt{text-decoration:line-through}
+.lt{font-weight:600;line-height:1.25}
+.ls{font-size:13px;color:var(--mute)}
+.est{font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--panel);white-space:nowrap}
+.est.atrasada{color:var(--warn)}.est.nuevo{color:var(--acento)}
+.privado{font-size:13px;color:var(--mute);display:flex;gap:6px;align-items:flex-start;margin-top:auto}
+.vista{position:relative;overflow:hidden;cursor:grab;touch-action:none;background:var(--calle)}
+.vista.arrastrando{cursor:grabbing}
+.lienzo{position:absolute;left:0;top:0;width:1000px;height:700px;transform-origin:0 0}
+.lienzo .mk{--s:calc(1/var(--z,1))}
+.base{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:12px;background:var(--ink);color:var(--bg);display:grid;place-items:center;box-shadow:0 0 0 6px color-mix(in srgb,var(--ink) 25%,transparent);scale:calc(1/var(--z,1))}
+[data-estilo=antiguo] .base{border-radius:4px;background:#38261a;color:#f4ead3}
+.base span{position:absolute;top:50px;white-space:nowrap;font:600 13px var(--fb);color:var(--ink);background:var(--panel);padding:2px 8px;border-radius:8px;border:1px solid var(--linea)}
+.capa-ruta{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.flotante{position:absolute;z-index:10;animation:entra .18s ease}
+.previa{pointer-events:none;width:270px;padding:12px 14px}
+@keyframes entra{from{opacity:0;translate:0 6px}}
+.zoom{position:absolute;right:14px;bottom:14px;display:grid;gap:6px;z-index:8}
+.zoom button{width:44px;height:44px;border-radius:10px;border:1px solid var(--linea);background:var(--panel);font:700 20px var(--fd);cursor:pointer}
+.aviso{position:absolute;left:14px;bottom:14px;font-size:13px;color:var(--mute);background:var(--panel);padding:4px 10px;border-radius:8px;border:1px solid var(--linea);z-index:8}
+.toast{position:absolute;left:50%;top:16px;translate:-50% 0;z-index:30;background:var(--panel);border:1px solid var(--linea);border-radius:12px;padding:10px 16px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px #0008;animation:entra .2s ease}
+.cerrar{position:absolute;right:8px;top:8px;width:36px;height:36px;border-radius:8px;border:0;background:none;cursor:pointer;font-size:20px;color:var(--mute)}
+@media (max-width:760px){
+  header{padding:8px 12px;gap:10px}
+  .logo{font-size:22px}.xpt{display:none}
+  .nivel{order:3;flex-basis:100%;max-width:none}
+  main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+  aside{order:2;border-right:0;border-top:1px solid var(--linea);max-height:42px;overflow:hidden;padding:10px 16px;transition:max-height .3s}
+  aside.abierto{max-height:55vh;overflow:auto}
+  aside h2{font-size:18px;cursor:pointer;display:flex;justify-content:space-between}
+  aside h2::after{content:'▴';font-size:14px}
+  aside.abierto h2::after{content:'▾'}
+  .flotante.tarjeta{left:8px!important;right:8px;top:auto!important;bottom:8px;width:auto;border-radius:18px 18px var(--radio) var(--radio);animation:sube .25s ease}
+  .flotante.tarjeta::before{content:'';display:block;width:40px;height:4px;border-radius:2px;background:var(--linea);margin:-6px auto 10px}
+  .zoom{display:none}
+}
+@keyframes sube{from{translate:0 100%}}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="index.html"><i></i>Mizzo</a>
+  <div class="nivel" aria-label="Nivel y experiencia">
+    <span class="nv" id="nv">Nivel 4</span>
+    <span class="barra"><b id="barra" style="--p:85%"></b></span>
+    <span class="xpt" id="xpt">340 / 400 XP</span>
+  </div>
+  <div class="estilo" role="group" aria-label="Estilo del mapa">
+    <button id="e-moderno" aria-pressed="true">Moderno</button>
+    <button id="e-antiguo" aria-pressed="false">Antiguo</button>
+  </div>
+</header>
+<main>
+  <aside id="panel">
+    <h2 id="titulo-lista">Misiones activas</h2>
+    <div class="filtros" id="filtros"></div>
+    <ul class="lista" id="lista"></ul>
+    <p class="privado" id="privado"></p>
+  </aside>
+  <section class="vista" id="vista" aria-label="Mapa">
+    <div class="lienzo" id="lienzo"></div>
+    <div class="zoom"><button id="mas" aria-label="Acercar">+</button><button id="menos" aria-label="Alejar">−</button></div>
+    <span class="aviso">Prototipo con datos de ejemplo</span>
+  </section>
+</main>
+<script src="mizzo.js"></script>
+<script>
+{
+const {quien,esc,P,YO,ico,BASE,MISIONES,mapaSVG,marcadorHTML,tarjetaHTML,previaHTML,chispas}=window.Mizzo;
+const $=id=>document.getElementById(id);
+const vista=$('vista'),lienzo=$('lienzo');
+const S={ms:MISIONES.map(m=>({...m,pasos:m.pasos.map(p=>[...p])})),xp:340,nivel:4,meta:400,filtro:'todas',sel:null,z:1,tx:0,ty:0};
+const mini=window.matchMedia('(max-width:760px)');
+
+lienzo.innerHTML=mapaSVG()+`<svg class="capa-ruta" viewBox="0 0 1000 700" preserveAspectRatio="none"><path id="ruta" class="ruta" d=""/></svg>
+<div class="base" style="left:${BASE.x}px;top:${BASE.y}px" title="Tu base">${ico('casa',22)}<span>Tu base · solo tú la ves</span></div>
+<div id="marcas"></div>`;
+$('privado').innerHTML=`${ico('casa',16)}<span>Tu base y tu ubicación no se comparten. Un encargo solo envía el punto de esa misión.</span>`;
+
+const marcas=$('marcas');
+const mk=id=>marcas.querySelector(`[data-id="${id}"]`);
+const visible=m=>S.filtro==='todas'||m.para===S.filtro||m.de===S.filtro;
+
+function pintarMarcas(animar){
+  marcas.innerHTML=S.ms.filter(m=>m.estado!=='rechazada').map((m,i)=>marcadorHTML(m,{animar})).join('');
+  if(animar)marcas.querySelectorAll('.mk').forEach((el,i)=>el.style.animationDelay=`${i*90}ms`);
+  aplicarFiltro();
+}
+function aplicarFiltro(){S.ms.forEach(m=>{const el=mk(m.id);if(el)el.classList.toggle('oculto',!visible(m))})}
+
+const ETQ={activa:'',atrasada:'Atrasada',nuevo:'Encargo nuevo',hecha:'Cumplida'};
+function pintarLista(){
+  const ms=S.ms.filter(m=>m.estado!=='rechazada'&&visible(m));
+  $('titulo-lista').textContent=`Misiones (${ms.filter(m=>m.estado!=='hecha').length})`;
+  $('lista').innerHTML=ms.map(m=>`<li class="${esc(m.estado)}"><button data-id="${esc(m.id)}">
+<span class="avatar" style="--c:${P[quien(m)].c}">${esc(P[quien(m)].n[0])}</span>
+<span><span class="lt">${esc(m.t)}</span><br><span class="ls">${esc(m.lugar)} · ${esc(m.cuando)}</span></span>
+${ETQ[m.estado]?`<span class="est ${esc(m.estado)}">${ETQ[m.estado]}</span>`:`<span class="xp">+${m.xp}</span>`}
+</button></li>`).join('');
+}
+function pintarFiltros(){
+  const ops=[['todas','Todas',null],...Object.entries(P).map(([k,p])=>[k,k===YO?'Tú':p.n,p])];
+  $('filtros').innerHTML=ops.map(([k,n,p])=>`<button data-f="${k}" aria-pressed="${S.filtro===k}">${p?`<span class="avatar" style="--c:${p.c}">${esc(p.n[0])}</span>`:''}${esc(n)}</button>`).join('');
+}
+
+/* ---- Pan y zoom ---- */
+function aplicar(){lienzo.style.transform=`translate(${S.tx}px,${S.ty}px) scale(${S.z})`;lienzo.style.setProperty('--z',S.z);reposicionar()}
+function limitar(){
+  const w=vista.clientWidth,h=vista.clientHeight;
+  S.tx=Math.min(0,Math.max(w-1000*S.z,S.tx));S.ty=Math.min(0,Math.max(h-700*S.z,S.ty));
+}
+function ajustar(){
+  const w=vista.clientWidth,h=vista.clientHeight;
+  S.z=Math.max(w/1000,h/700);S.tx=(w-1000*S.z)/2;S.ty=(h-700*S.z)/2;limitar();aplicar();
+}
+function zoom(f){
+  const w=vista.clientWidth,h=vista.clientHeight,min=Math.max(w/1000,h/700);
+  const z=Math.min(min*3,Math.max(min,S.z*f)),cx=w/2,cy=h/2;
+  S.tx=cx-(cx-S.tx)*z/S.z;S.ty=cy-(cy-S.ty)*z/S.z;S.z=z;limitar();aplicar();
+}
+function centrar(m){
+  const w=vista.clientWidth,h=vista.clientHeight;
+  S.tx=w/2-m.x*S.z;S.ty=(mini.matches?h*.3:h/2)-m.y*S.z;limitar();
+  lienzo.style.transition='transform .45s ease';aplicar();setTimeout(()=>lienzo.style.transition='',460);
+}
+let drag=null;
+vista.addEventListener('pointerdown',e=>{
+  if(e.target.closest('.mk,.flotante,.zoom'))return;
+  drag={x:e.clientX,y:e.clientY,tx:S.tx,ty:S.ty,mov:false};vista.setPointerCapture(e.pointerId);
+});
+vista.addEventListener('pointermove',e=>{
+  if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(Math.abs(dx)+Math.abs(dy)>4){drag.mov=true;vista.classList.add('arrastrando')}
+  S.tx=drag.tx+dx;S.ty=drag.ty+dy;limitar();aplicar();
+});
+vista.addEventListener('pointerup',e=>{
+  const mov=drag?.mov;drag=null;vista.classList.remove('arrastrando');
+  if(!mov&&!e.target.closest('.mk,.flotante,.zoom'))cerrar();
+});
+vista.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12)},{passive:false});
+$('mas').onclick=()=>zoom(1.25);$('menos').onclick=()=>zoom(1/1.25);
+
+/* ---- Tarjetas ---- */
+let flot=null,previa=null;
+function posCerca(el,box){
+  const r=el.getBoundingClientRect(),v=vista.getBoundingClientRect();
+  let x=r.right-v.left+12,y=r.top-v.top-10;
+  if(x+box.offsetWidth>v.width-10)x=r.left-v.left-box.offsetWidth-12;
+  y=Math.max(10,Math.min(y,v.height-box.offsetHeight-10));
+  box.style.left=Math.max(10,x)+'px';box.style.top=y+'px';
+}
+function reposicionar(){
+  if(flot&&S.sel&&!mini.matches){const el=mk(S.sel);if(el)posCerca(el,flot)}
+}
+function mostrarPrevia(m,el){
+  if(S.sel===m.id)return;quitarPrevia();
+  previa=document.createElement('div');previa.className='tarjeta flotante previa';previa.innerHTML=previaHTML(m);
+  vista.appendChild(previa);posCerca(el,previa);
+}
+function quitarPrevia(){previa?.remove();previa=null}
+function abrir(id,centrarlo){
+  const m=S.ms.find(x=>x.id===id);if(!m)return;
+  quitarPrevia();flot?.remove();marcas.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'));
+  S.sel=id;const el=mk(id);el?.classList.add('sel');
+  if(centrarlo)centrar(m);
+  flot=document.createElement('div');flot.className='tarjeta flotante';flot.setAttribute('role','dialog');flot.setAttribute('aria-label',m.t);
+  flot.innerHTML=`<button class="cerrar" aria-label="Cerrar">×</button>`+tarjetaHTML(m);
+  vista.appendChild(flot);
+  if(!mini.matches)(centrarlo?setTimeout(reposicionar,470):posCerca(el,flot));
+  flot.querySelector('.cerrar').onclick=cerrar;
+  flot.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>accion(m,b.dataset.acc));
+  flot.querySelectorAll('.pasos li').forEach((li,i)=>{li.style.cursor='pointer';li.onclick=()=>{m.pasos[i][1]^=1;li.classList.toggle('ok')}});
+}
+function cerrar(){flot?.remove();flot=null;S.sel=null;marcas.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'))}
+
+marcas.addEventListener('pointerover',e=>{
+  const el=e.target.closest('.mk');if(!el||e.pointerType!=='mouse')return;
+  mostrarPrevia(S.ms.find(m=>m.id===el.dataset.id),el);
+});
+marcas.addEventListener('pointerout',e=>{const el=e.target.closest('.mk');if(el&&!el.contains(e.relatedTarget))quitarPrevia()});
+marcas.addEventListener('click',e=>{const el=e.target.closest('.mk');if(el)abrir(el.dataset.id,mini.matches)});
+$('lista').addEventListener('click',e=>{const b=e.target.closest('button');if(b){abrir(b.dataset.id,true);$('panel').classList.remove('abierto')}});
+$('filtros').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.filtro=b.dataset.f;cerrar();pintarFiltros();aplicarFiltro();pintarLista()});
+$('titulo-lista').onclick=()=>{if(mini.matches)$('panel').classList.toggle('abierto')};
+
+/* ---- Acciones ---- */
+function toast(html){const t=document.createElement('div');t.className='toast';t.innerHTML=html;vista.appendChild(t);setTimeout(()=>t.remove(),2400)}
+function ruta(m){
+  const mx=(BASE.x+m.x)/2,my=(BASE.y+m.y)/2-80;
+  $('ruta').setAttribute('d',`M${BASE.x},${BASE.y} Q${mx},${my} ${m.x},${m.y}`);
+}
+function ganar(xp){
+  S.xp+=xp;let sub=`+${xp} XP`;
+  if(S.xp>=S.meta){S.xp-=S.meta;S.nivel++;S.meta+=100;sub+=` · ¡Subiste a nivel ${S.nivel}!`}
+  $('nv').textContent=`Nivel ${S.nivel}`;$('xpt').textContent=`${S.xp} / ${S.meta} XP`;
+  $('barra').style.setProperty('--p',`${Math.round(S.xp/S.meta*100)}%`);
+  return sub;
+}
+function accion(m,a){
+  const el=mk(m.id);
+  if(a==='ruta'){ruta(m);return}
+  if(a==='completar'){
+    cerrar();$('ruta').setAttribute('d','');
+    const v=vista.getBoundingClientRect(),r=el.getBoundingClientRect(),x=r.left-v.left+r.width/2,y=r.top-v.top+16;
+    m.estado='hecha';m.pasos.forEach(p=>p[1]=1);
+    el.classList.add('cumplir');chispas(vista,x,y,P[quien(m)].c);
+    const f=document.createElement('span');f.className='flota';f.textContent=`+${m.xp} XP`;f.style.cssText=`left:${x-30}px;top:${y-40}px`;vista.appendChild(f);setTimeout(()=>f.remove(),1300);
+    const sub=ganar(m.xp);
+    const b=document.createElement('div');b.className='cumplida';b.innerHTML=`<b>Misión cumplida</b><span>${esc(m.t)} · ${esc(sub)}</span>`;vista.appendChild(b);setTimeout(()=>b.remove(),2700);
+    setTimeout(()=>{el.outerHTML=marcadorHTML(m);aplicarFiltro()},650);
+    pintarLista();return;
+  }
+  if(a==='aceptar'){
+    m.estado='activa';cerrar();el.outerHTML=marcadorHTML(m);mk(m.id).classList.add('cumplir');
+    toast(`<span class="avatar" style="--c:${P[m.de].c}">${esc(P[m.de].n[0])}</span><span>Aceptaste el encargo de ${esc(P[m.de].n)}. Le avisamos.</span>`);
+    pintarLista();return;
+  }
+  if(a==='rechazar'){
+    cerrar();el.classList.add('salir');m.estado='rechazada';setTimeout(()=>el.remove(),420);
+    toast(`<span>Rechazaste el encargo. ${esc(P[m.de].n)} recibirá el aviso.</span>`);pintarLista();
+  }
+}
+
+/* ---- Estilo ---- */
+function estilo(e){
+  document.documentElement.dataset.estilo=e;
+  $('e-moderno').setAttribute('aria-pressed',e==='moderno');$('e-antiguo').setAttribute('aria-pressed',e==='antiguo');
+  try{localStorage.setItem('mizzo-estilo',e)}catch{}
+}
+$('e-moderno').onclick=()=>estilo('moderno');$('e-antiguo').onclick=()=>estilo('antiguo');
+let guardado=null;try{guardado=localStorage.getItem('mizzo-estilo')}catch{}
+const pedido=location.hash.slice(1);
+estilo(pedido==='antiguo'||pedido==='moderno'?pedido:guardado||'moderno');
+
+const ro=new ResizeObserver(ajustar);ro.observe(vista);
+pintarFiltros();pintarLista();pintarMarcas(true);ajustar();
+setTimeout(()=>toast(`${ico('farmacia',18)}<span><b>Lucía</b> te envió un encargo nuevo</span>`),1400);
+}
+</script>
+</body>
+</html>
