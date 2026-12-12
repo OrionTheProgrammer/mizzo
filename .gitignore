@@ -1,0 +1,19 @@
+# Rust
+target/
+# Node
+node_modules/
+dist/
+.svelte-kit/
+# Tauri
+src-tauri/gen/
+# Entorno y secretos
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.p12
+# Editor y sistema
+.DS_Store
+.idea/
+.vscode/

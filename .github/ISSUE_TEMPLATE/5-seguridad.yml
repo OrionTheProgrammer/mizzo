@@ -1,0 +1,18 @@
+name: Seguridad (mejora o tarea)
+description: Endurecimiento, auditoría o tarea de seguridad. Las vulnerabilidades se reportan en privado.
+labels: [seguridad]
+body:
+  - type: markdown
+    attributes:
+      value: "**Si encontraste una vulnerabilidad explotable, no la publiques aquí.** Usa *Security → Report a vulnerability*."
+  - type: textarea
+    id: que
+    attributes: {label: Qué hay que reforzar}
+    validations: {required: true}
+  - type: input
+    id: amenaza
+    attributes: {label: Amenaza relacionada, description: "Número del modelo de amenazas (ej. A4), si aplica."}
+  - type: textarea
+    id: listo
+    attributes: {label: Cuándo está lista, placeholder: "- [ ] …"}
+    validations: {required: true}

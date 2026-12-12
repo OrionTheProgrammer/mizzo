@@ -1,0 +1,22 @@
+name: Función
+description: Algo nuevo que la app debe hacer
+labels: [funcion]
+body:
+  - type: textarea
+    id: problema
+    attributes: {label: Qué problema resuelve, placeholder: "Como usuario quiero… para…"}
+    validations: {required: true}
+  - type: textarea
+    id: propuesta
+    attributes: {label: Propuesta}
+    validations: {required: true}
+  - type: textarea
+    id: criterios
+    attributes: {label: Criterios de aceptación, placeholder: "- [ ] …"}
+    validations: {required: true}
+  - type: checkboxes
+    id: privacidad
+    attributes:
+      label: Privacidad
+      options:
+        - label: Toca ubicación, cuentas o colaboración (revisar el modelo de amenazas)

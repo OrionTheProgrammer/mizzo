@@ -1,0 +1,11 @@
+name: Idea
+description: Algo que se te ocurrió y todavía no está evaluado
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes: {label: La idea}
+    validations: {required: true}
+  - type: textarea
+    id: porque
+    attributes: {label: Por qué sería útil}
