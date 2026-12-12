@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es" data-estilo="moderno">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mizzo marcadores de misión</title>
+<meta name="claude:search" content="Hoja de diseño del marcador de misión de Mizzo: anatomía del ícono con la inicial de la persona, sus estados (activa, seleccionada, encargo nuevo, atrasada, cumplida, grupo) en estilo moderno y antiguo, y botones para ver las animaciones de soltar, llegar un encargo, cumplir y atraso.">
+<link rel="stylesheet" href="mizzo.css">
+<style>
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.in{max-width:1180px;margin:0 auto}
+nav{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:12px max(5vw,16px);border-bottom:1px solid var(--linea)}
+nav a{text-decoration:none;font-weight:600}
+nav .logo{font:700 24px var(--fd);margin-right:auto}
+h1{font-size:clamp(34px,5vw,50px)}
+h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:6px}
+.lead{max-width:62ch;color:var(--mute);font-size:17px;margin:10px 0 0}
+.anat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center}
+.escena{position:relative;height:300px;border-radius:18px;background:var(--calle);overflow:hidden;border:1px solid var(--linea)}
+.escena .mk{--s:2.6}
+.nota{position:absolute;font-size:14px;background:var(--panel);border:1px solid var(--linea);border-radius:8px;padding:4px 10px;white-space:nowrap}
+.nota::before{content:'';position:absolute;width:26px;height:2px;background:var(--mute);top:50%}
+.nota.i::before{right:100%}.nota.d::before{left:100%}
+.reglas{display:grid;gap:14px;margin:0;padding:0;list-style:none}
+.reglas li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
+.reglas b{display:block;font-family:var(--fd);font-size:19px}
+.reglas .k{width:38px;height:38px;border-radius:10px;background:var(--panel2);display:grid;place-items:center}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:20px;margin-top:22px}
+.panel{background:var(--bg);color:var(--ink);border:1px solid var(--linea);border-radius:18px;padding:18px}
+.panel h3{font-size:22px;margin-bottom:10px}
+.estados{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.celda{position:relative;height:120px;border-radius:12px;background:var(--calle)}
+.celda .mk,.celda .grupo{left:50%!important;top:78px!important}
+.celda .grupo{top:56px!important}
+.celda span.et{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:14px;color:var(--mute)}
+.anim{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;margin-top:22px;align-items:start}
+.esc2{position:relative;height:340px;border-radius:18px;overflow:hidden;border:1px solid var(--linea)}
+.esc2 .lienzo{position:absolute;left:50%;top:50%;width:1000px;height:700px;margin:-350px 0 0 -500px;scale:.9}
+.botones{display:grid;gap:10px}
+.botones .btn{justify-content:flex-start;width:100%}
+.botones small{display:block;color:var(--mute);font-size:14px;margin:-4px 0 6px 4px}
+.toggle{display:flex;gap:8px;margin-bottom:6px}
+.toggle .btn[aria-pressed=true]{outline:2px solid var(--acento)}
+.tipos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:18px}
+.tipos div{display:flex;gap:10px;align-items:center;padding:10px;border-radius:10px;background:var(--panel)}
+.tipos i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);font-style:normal}
+.hover{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;margin-top:20px}
+.demo{position:relative;height:300px;border-radius:18px;background:var(--calle);overflow:hidden}
+.demo .tarjeta{position:absolute;left:118px;top:40px;width:250px;padding:12px 14px}
+.demo .mk{left:70px;top:150px;--s:1.2}
+.cel{position:relative;height:300px;border-radius:30px;border:8px solid #2a2e35;background:var(--calle);overflow:hidden;max-width:300px}
+.cel .tarjeta{position:absolute;left:6px;right:6px;bottom:6px;width:auto;padding:12px;border-radius:16px 16px 10px 10px}
+.cel .mk{left:50%;top:110px}
+.dedo{position:absolute;left:calc(50% + 6px);top:86px;width:30px;height:30px;border-radius:50%;background:#fff5;border:2px solid #fff;animation:toque 1.6s infinite}
+@keyframes toque{0%,100%{scale:1;opacity:.9}50%{scale:.7;opacity:.5}}
+footer{padding:24px max(5vw,16px);border-top:1px solid var(--linea);color:var(--mute);font-size:14px}
+@media(max-width:760px){.anat,.anim{grid-template-columns:1fr}.estados{grid-template-columns:repeat(2,minmax(0,1fr))}.nota{display:none}}
+</style>
+</head>
+<body>
+<nav><a class="logo" href="index.html">Mizzo</a><a href="index.html">Inicio</a><a href="mapa.html">Mapa</a><a href="movil.html">Móvil</a></nav>
+
+<section class="band"><div class="in anat">
+  <div>
+    <h1>El marcador de misión</h1>
+    <p class="lead">Cada misión es un pin con la inicial de una persona. De un vistazo sabes quién está involucrado, qué tipo de tarea es y si algo requiere atención.</p>
+    <ul class="reglas" style="margin-top:22px">
+      <li><span class="k" id="k1"></span><span><b>La inicial es la otra persona</b>Quien te encargó la misión, o a quien se la encargaste. Si es solo tuya, aparece tu inicial.</span></li>
+      <li><span class="k" id="k2"></span><span><b>El color es de la persona</b>Cada contacto tiene su color y se mantiene en todo: pin, avatar y lista.</span></li>
+      <li><span class="k" id="k3"></span><span><b>El ícono dice el tipo</b>Compra, paquete, pago, paseo, herramienta, farmacia y otros que se agreguen.</span></li>
+      <li><span class="k" id="k4"></span><span><b>Las señales piden atención</b>Un pulso para encargos sin responder y un signo de exclamación para misiones atrasadas.</span></li>
+    </ul>
+  </div>
+  <div class="escena" id="escena"></div>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="in">
+  <h2>Estados</h2>
+  <p class="lead">Los mismos seis estados en los dos estilos de mapa.</p>
+  <div class="dos" id="estados"></div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Animaciones</h2>
+  <p class="lead">Cortas y con un propósito: avisar que algo llegó, confirmar que algo se cumplió o llamar la atención sobre un atraso. Se desactivan si el sistema pide reducir el movimiento.</p>
+  <div class="anim">
+    <div class="esc2" id="esc2"></div>
+    <div class="botones">
+      <div class="toggle"><button class="btn" id="t-mod" aria-pressed="true">Moderno</button><button class="btn" id="t-ant" aria-pressed="false">Antiguo</button></div>
+      <button class="btn prim" id="a-soltar">Soltar marcadores</button><small>Al abrir el mapa los pines caen uno tras otro.</small>
+      <button class="btn" id="a-encargo">Llega un encargo</button><small>El pin cae y queda latiendo hasta que lo aceptas o rechazas.</small>
+      <button class="btn" id="a-cumplir">Cumplir misión</button><small>El pin rebota, salen chispas de su color y suma XP.</small>
+      <button class="btn" id="a-atraso">Marcar atraso</button><small>Un temblor corto y aparece la señal de alerta.</small>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="in">
+  <h2>Pasar el mouse o tocar</h2>
+  <p class="lead">En el computador, al pasar el mouse aparece una vista previa con la descripción, y el clic abre la tarjeta completa. En el celular, un toque abre la tarjeta desde abajo para no tapar el mapa con el dedo.</p>
+  <div class="hover"><div class="demo" id="demo-pc"></div><div class="cel" id="demo-cel"></div></div>
+  <div class="tipos" id="tipos"></div>
+</div></section>
+
+<footer>Prototipo de diseño con datos de ejemplo · <a href="https://github.com/OrionTheProgrammer/mizzo">Repositorio de Mizzo</a></footer>
+
+<script src="mizzo.js"></script>
+<script>
+{
+const {esc,P,ico,ICON,MISIONES,mapaSVG,marcadorHTML,previaHTML,tarjetaHTML,chispas}=window.Mizzo;
+const $=id=>document.getElementById(id);
+const M=id=>({...MISIONES.find(m=>m.id===id)});
+
+$('k1').innerHTML=`<span class="avatar" style="--c:${P.marcos.c}">M</span>`;
+$('k2').innerHTML=Object.values(P).map(p=>`<i style="width:7px;height:20px;border-radius:3px;background:${p.c};display:inline-block;margin:0 1px"></i>`).join('');
+$('k3').innerHTML=ico('paquete',20);
+$('k4').innerHTML=`<span class="mk-alerta" style="position:static;display:block">!</span>`;
+
+// Anatomía
+$('escena').innerHTML=marcadorHTML({...M('m2'),x:250,y:240})+
+ `<span class="nota d" style="left:8%;top:30%">Inicial de la persona</span>
+  <span class="nota i" style="left:66%;top:18%">Tipo de misión</span>
+  <span class="nota i" style="left:66%;top:58%">Color de la persona</span>`;
+$('escena').querySelector('.mk').style.left='50%';
+
+// Estados
+const ests=[['Activa',{...M('m2')}],['Seleccionada',{...M('m2')},'sel'],['Encargo nuevo',{...M('m6')}],['Atrasada',{...M('m5')}],['Cumplida',{...M('m1'),estado:'hecha'}],['Grupo de 3',null]];
+const celdas=()=>ests.map(([n,m,c])=>`<div class="celda">${m?marcadorHTML(m).replace('class="mk ',`class="mk ${c||''} `):'<span class="grupo">+3</span>'}<span class="et">${n}</span></div>`).join('');
+$('estados').innerHTML=['moderno','antiguo'].map(e=>`<div class="panel" data-estilo="${e}"><h3>${e==='moderno'?'Moderno':'Antiguo'}</h3><div class="estados">${celdas()}</div></div>`).join('');
+
+// Escenario de animaciones
+const esc2=$('esc2');
+let ms=[];
+function escenario(){
+  ms=MISIONES.filter(m=>m.id!=='m6'&&m.id!=='m5').map(m=>({...m}));
+  esc2.innerHTML=`<div class="lienzo">${mapaSVG()}<div id="mk2"></div></div>`;
+  pintar(true);
+}
+function pintar(animar){
+  $('mk2').innerHTML=ms.map(m=>marcadorHTML(m,{animar})).join('');
+  if(animar)$('mk2').querySelectorAll('.mk').forEach((el,i)=>el.style.animationDelay=`${i*110}ms`);
+}
+function estilo(e){esc2.dataset.estilo=e;$('t-mod').setAttribute('aria-pressed',e==='moderno');$('t-ant').setAttribute('aria-pressed',e==='antiguo')}
+$('t-mod').onclick=()=>estilo('moderno');$('t-ant').onclick=()=>estilo('antiguo');
+$('a-soltar').onclick=()=>escenario();
+$('a-encargo').onclick=()=>{
+  if(ms.some(m=>m.id==='m6'))ms=ms.filter(m=>m.id!=='m6');
+  ms.push({...M('m6')});pintar(false);
+  const el=$('mk2').querySelector('[data-id=m6]');el.classList.add('soltar');
+};
+$('a-cumplir').onclick=()=>{
+  const m=ms.find(x=>x.estado==='activa');if(!m){escenario();return}
+  const el=$('mk2').querySelector(`[data-id="${m.id}"]`);
+  const r=el.getBoundingClientRect(),v=esc2.getBoundingClientRect(),x=r.left-v.left+r.width/2,y=r.top-v.top+18;
+  el.classList.add('cumplir');chispas(esc2,x,y,P[m.para!=='ana'?m.para:m.de].c);
+  const f=document.createElement('span');f.className='flota';f.textContent=`+${m.xp} XP`;f.style.cssText=`left:${x-30}px;top:${y-40}px`;esc2.appendChild(f);setTimeout(()=>f.remove(),1300);
+  m.estado='hecha';setTimeout(()=>{el.outerHTML=marcadorHTML(m)},600);
+};
+$('a-atraso').onclick=()=>{
+  const m=ms.find(x=>x.estado==='activa');if(!m){escenario();return}
+  m.estado='atrasada';pintar(false);$('mk2').querySelector(`[data-id="${m.id}"]`).classList.add('temblar');
+};
+
+// Hover y toque
+$('demo-pc').innerHTML=marcadorHTML(M('m2'))+`<div class="tarjeta">${previaHTML(M('m2'))}</div><span class="nota" style="left:14px;bottom:14px">Mouse encima: vista previa</span>`;
+$('demo-cel').innerHTML=marcadorHTML(M('m6'))+`<span class="dedo"></span><div class="tarjeta">${window.Mizzo.quienHTML(M('m6'))}<h3 style="font-size:18px;margin:6px 0">${esc(M('m6').t)}</h3><div class="acciones"><button class="btn prim">Aceptar</button><button class="btn">Rechazar</button></div></div>`;
+const nombres={compra:'Compra',paquete:'Paquete',pago:'Pago',paseo:'Mascota',herramienta:'Préstamo',farmacia:'Salud'};
+$('tipos').innerHTML=Object.entries(nombres).map(([k,n])=>`<div><i>${ico(k,18)}</i>${n}</div>`).join('');
+
+escenario();
+}
+</script>
+</body>
+</html>
