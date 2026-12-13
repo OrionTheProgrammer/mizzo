@@ -41,111 +41,137 @@ const MISIONES=[
 ];
 
 // Mapa ilustrado de un barrio de ejemplo (no es un lugar real).
-// Una sola geometría; cada estilo suma sus propias capas (.solo-moderno / .solo-antiguo).
+// Una sola geometría para los dos estilos; cada uno suma sus capas (.solo-moderno / .solo-antiguo).
 const ORILLA_N='M0,452 C180,430 300,520 500,492 S820,410 1000,440';
 const ORILLA_S='M1000,560 C840,540 660,620 500,604 S200,560 0,590';
-const CERRO={x:742,y:158};
+const AVENIDAS={
+  central:'M0,262 C260,246 560,284 1000,238',
+  larga:'M452,0 C440,180 470,360 448,700',
+  diagonal:'M0,96 C200,120 300,220 452,262'
+};
+const CERRO={x:742,y:160};
+
+// Generador pseudoaleatorio con semilla: el mapa sale igual cada vez.
+function azar(sem){return()=>{sem|=0;sem=sem+0x6D2B79F5|0;let t=Math.imul(sem^sem>>>15,1|sem);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function bezier(p,n=40){const o=[];for(const s of p){for(let k=0;k<=n;k++){const t=k/n,u=1-t;
+  o.push([u*u*u*s[0][0]+3*u*u*t*s[1][0]+3*u*t*t*s[2][0]+t*t*t*s[3][0],u*u*u*s[0][1]+3*u*u*t*s[1][1]+3*u*t*t*s[2][1]+t*t*t*s[3][1]]);}}return o;}
+const ptsAv=[
+  bezier([[[0,262],[260,246],[560,284],[1000,238]]]),
+  bezier([[[452,0],[440,180],[470,360],[448,700]]]),
+  bezier([[[0,96],[200,120],[300,220],[452,262]]])
+].flat();
+const orN=bezier([[[0,452],[180,430],[300,520],[500,492]],[[500,492],[700,464],[820,410],[1000,440]]]);
+const orS=bezier([[[1000,560],[840,540],[660,620],[500,604]],[[500,604],[340,588],[200,560],[0,590]]]);
+const yEn=(pts,x)=>{let m=pts[0];for(const p of pts)if(Math.abs(p[0]-x)<Math.abs(m[0]-x))m=p;return m[1];};
+
+// Calles locales: rectas con una leve inclinación, distinta a cada lado de la avenida.
+const V=[[58,66],[138,148],[220,226],[302,308],[380,386],[530,544],[608,620],[688,700],[768,778],[848,856],[928,934]];
+const H=[[70,56],[150,138],[330,316],[400,388],[650,640]];
+const NOMBRES={v1:'Los Aromos',v3:'El Molino',v8:'Las Acacias',h1:'Los Tilos',h2:'El Roble',h4:'La Ribera'};
+
+function casas(){
+  const r=azar(7);let o='';
+  const xs=[0,...V.map(v=>v[0]),1000].sort((a,b)=>a-b), ys=[0,70,150,252,330,400,470,600,650,700];
+  const enParque=(x,y)=>(x>604&&x<874&&y>46&&y<262)||(x>116&&x<214&&y>296&&y<404);
+  const cerca=(x,y)=>ptsAv.some(p=>Math.abs(p[0]-x)<15&&Math.abs(p[1]-y)<15);
+  for(let i=0;i<xs.length-1;i++)for(let j=0;j<ys.length-1;j++){
+    const x0=xs[i]+7,x1=xs[i+1]-7,y0=ys[j]+7,y1=ys[j+1]-7;
+    if(x1-x0<20||y1-y0<20)continue;
+    for(const frente of[0,1]){ // fila de casas mirando a la calle de arriba y a la de abajo
+      let x=x0+r()*3;
+      while(x<x1-8){const w=Math.min(7+r()*r()*22,x1-x),d=8+r()*r()*14,y=(frente?y1-d:y0)+(r()-.5)*2;
+        const cx=x+w/2,cy=y+d/2;
+        if(r()>.12&&!enParque(cx,cy)&&!cerca(cx,cy)&&cy+d/2<yEn(orN,cx)-4&&!(cy>500&&cy-d/2<yEn(orS,cx)+4)&&!(y1-y0<34&&frente))
+          o+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${d.toFixed(1)}"/>`;
+        x+=w+1+r()*(r()<.15?14:3);}
+    }
+  }
+  return o;
+}
+
+// Curvas de nivel irregulares del cerro y plumilla según la pendiente.
+function cerro(){
+  const radio=(R,a)=>R*(1+.12*Math.sin(2*a+1)+.07*Math.sin(3*a+2)+.05*Math.sin(5*a+.5));
+  const punto=(R,a)=>[CERRO.x+Math.cos(a)*radio(R,a)*1.45,CERRO.y+Math.sin(a)*radio(R,a)];
+  const niveles=[62,48,35,23,12];
+  const curvas=niveles.map(R=>'M'+Array.from({length:73},(_,k)=>punto(R,k/72*Math.PI*2).map(n=>n.toFixed(1)).join(',')).join('L')).join('');
+  const r=azar(3);let plum='';
+  for(let n=0;n<niveles.length-1;n++)for(let a=0;a<Math.PI*2;a+=.045+r()*.03){
+    const luz=Math.cos(a-.7);if(luz<-.15)continue;           // sombra hacia el sureste
+    if(r()>.35+luz*.6)continue;
+    const p=punto(niveles[n],a),q=punto(niveles[n+1],a+(r()-.5)*.05),f=.35+luz*.45+r()*.15;
+    plum+=`M${p[0].toFixed(1)},${p[1].toFixed(1)}L${(p[0]+(q[0]-p[0])*f).toFixed(1)},${(p[1]+(q[1]-p[1])*f).toFixed(1)}`;
+  }
+  return {curvas,plum};
+}
+
 function mapaSVG(){
-  let mz='',piscinas='',casas='',i=0;
-  const fila=(y0,y1)=>{for(let y=y0;y<y1;y+=64)for(let x=12;x<1000;x+=76){i++;
-    if(x>600&&x<870&&y>40&&y<260)continue;
-    if(x>120&&x<200&&y>300&&y<400)continue;
-    const w=62-(i*7%11),h=50-(i*5%9),X=x+7,Y=y+7;
-    mz+=`<rect class="mz" x="${X}" y="${Y}" width="${w}" height="${h}" rx="3"/>`;
-    if(i%5===0)piscinas+=`<rect x="${X+w-17}" y="${Y+6}" width="10" height="7" rx="1.5"/>`;
-    // Huellas de casas en el estilo antiguo: dos o tres rectángulos de tinta por manzana.
-    const n=2+i%2;for(let k=0;k<n;k++){const cw=10+(i+k*5)%7,ch=8+(i*3+k)%6;
-      casas+=`<rect x="${X+5+k*(w-12)/n}" y="${Y+(k%2?h-ch-5:5)}" width="${cw}" height="${ch}"/>`;}
-  }};
-  fila(16,430);fila(616,700);
-
-  // Palmeras a lo largo de la playa (moderno).
-  const palmas=[[652,112],[846,120],[700,226],[818,214],[150,336],[186,384],[90,440],[560,478],[880,420]]
-    .map(([x,y],k)=>`<g transform="translate(${x},${y}) scale(${.9+k%3*.15})"><path d="M0 0q${k%2?2:-2}-7 1-15"/><path d="M1-15q-7-4-12 1M1-15q7-4 12 1M1-15q-4-6-10-6M1-15q4-6 10-6M1-15q-1-6 2-9"/></g>`).join('');
-
-  // Cerro: curvas de nivel y sombreado a plumilla del lado sur-este (antiguo).
-  let curvas='',plumilla='';
-  for(let r=0;r<4;r++){const rx=112-r*24,ry=76-r*16;
-    curvas+=`<ellipse cx="${CERRO.x+r*3}" cy="${CERRO.y-r*4}" rx="${rx}" ry="${ry}" transform="rotate(${-6+r*3} ${CERRO.x} ${CERRO.y})"/>`;}
-  for(let k=0;k<64;k++){const a=k/64*Math.PI*2,lado=Math.cos(a-.9);if(lado<-.2)continue;
-    const r1=.52+(k%3)*.04,r2=r1+.16+lado*.14;
-    plumilla+=`M${(CERRO.x+Math.cos(a)*100*r1).toFixed(1)},${(CERRO.y+Math.sin(a)*66*r1).toFixed(1)}L${(CERRO.x+Math.cos(a)*100*r2).toFixed(1)},${(CERRO.y+Math.sin(a)*66*r2).toFixed(1)}`;}
-
-  // Árboles sueltos alrededor del cerro (antiguo).
-  const arboles=[[628,96],[646,226],[700,244],[842,226],[860,110],[812,72],[668,70],[618,170],[852,170]]
-    .map(([x,y])=>`<g transform="translate(${x},${y})"><path d="M-6 2c-3-6 2-12 6-12s9 6 6 12z"/><path d="M0 2v5"/></g>`).join('');
-
+  const calles=[...V.map(([a,b],k)=>`<path id="v${k}" d="M${a},0L${b},700"/>`),...H.map(([a,b],k)=>`<path id="h${k}" d="M0,${a}L1000,${b}"/>`)].join('');
+  const rotCalles=Object.entries(NOMBRES).map(([id,n])=>`<text class="rot calle"><textPath href="#${id}" startOffset="${id==='v3'?'60%':id[0]==='v'?'7%':'14%'}">${n}</textPath></text>`).join('');
+  const {curvas,plum}=cerro();
+  const arboles=[[628,100],[650,232],[706,250],[846,228],[860,108],[808,70],[670,72],[622,176],[856,172],[150,320],[190,388],[136,372]]
+    .map(([x,y])=>`M${x-5},${y+2}c-2.5-5 1.5-10 5-10s7.5 5 5 10zM${x},${y+2}v4`).join('');
   return `<svg class="mapa-svg" viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden="true">
 <defs>
- <pattern id="arboles" width="22" height="20" patternUnits="userSpaceOnUse"><rect width="22" height="20" fill="#c9c497"/><path d="M5 13c-3-5 1-10 5-10s8 5 5 10z" fill="#aaa978" stroke="#4d4228" stroke-width=".9"/><path d="M10 13v4" stroke="#4d4228" stroke-width=".9"/></pattern>
- <filter id="tinta" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter>
- <filter id="acuarela" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".02 .05" numOctaves="3" seed="9"/><feDisplacementMap in="SourceGraphic" scale="9"/><feGaussianBlur stdDeviation="1.2"/></filter>
- <filter id="grano" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="2"/><feColorMatrix values="0 0 0 0 .32  0 0 0 0 .23  0 0 0 0 .12  0 0 0 -.9 .62"/></filter>
- <filter id="manchas" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".006" numOctaves="4" seed="7"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .32  0 0 0 0 .16  0 0 0 -1.6 .95"/></filter>
- <radialGradient id="vineta" cx="50%" cy="48%" r="72%"><stop offset=".55" stop-color="#5b3e1f" stop-opacity="0"/><stop offset="1" stop-color="#4a3018" stop-opacity=".55"/></radialGradient>
-  <path id="curso-rio" d="M0,524 C180,500 300,548 500,550 S820,478 1000,502"/>
+ <filter id="tinta" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter>
+ <filter id="acuarela" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".02 .05" numOctaves="3" seed="9"/><feDisplacementMap in="SourceGraphic" scale="7"/><feGaussianBlur stdDeviation="1"/></filter>
+ <filter id="grano" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="2"/><feColorMatrix values="0 0 0 0 .32  0 0 0 0 .23  0 0 0 0 .12  0 0 0 -.5 .3"/></filter>
+ <filter id="manchas" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".005" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .33  0 0 0 0 .17  0 0 0 -1 .5"/></filter>
+ <radialGradient id="vineta" cx="50%" cy="50%" r="75%"><stop offset=".6" stop-color="#5b3e1f" stop-opacity="0"/><stop offset="1" stop-color="#5b3e1f" stop-opacity=".28"/></radialGradient>
+ <path id="curso-rio" d="M0,524 C180,500 300,548 500,550 S820,478 1000,502"/>
 </defs>
 <rect class="fondo" width="1000" height="700"/>
 <rect class="solo-antiguo" width="1000" height="700" filter="url(#manchas)"/>
 
 <g class="trazo">
- <g class="manzanas">${mz}</g>
- <g class="solo-antiguo casas">${casas}</g>
- <g class="solo-moderno piscinas">${piscinas}</g>
+ <g class="calles">${calles}</g>
+ <g class="casas">${casas()}</g>
 
- <path class="solo-moderno arena" d="${ORILLA_N} M${ORILLA_S.slice(1)}"/>
+ <path class="parque" d="M612,70 C690,46 800,54 862,80 L870,238 C784,266 690,258 620,244 Z"/>
+ <path class="parque" d="M124,312 C158,296 198,302 210,318 L206,394 C182,408 138,406 120,392 Z"/>
+ <path class="curvas" d="${curvas}"/>
+ <path class="solo-antiguo plumilla" d="${plum}"/>
+ <path class="solo-antiguo arboles" d="${arboles}"/>
+ <path class="solo-antiguo sendero" d="M700,262 C724,238 694,214 720,194 S768,152 750,122"/>
+
  <path class="agua" d="${ORILLA_N} L1000,560 ${ORILLA_S.replace('M1000,560 ','')} Z"/>
  <g class="solo-antiguo ondas">
-  <path d="${ORILLA_N}" transform="translate(0,9)"/><path d="${ORILLA_N}" transform="translate(0,19)" opacity=".6"/><path d="${ORILLA_N}" transform="translate(0,31)" opacity=".3"/>
-  <path d="${ORILLA_S}" transform="translate(0,-9)"/><path d="${ORILLA_S}" transform="translate(0,-19)" opacity=".6"/>
+  <path d="${ORILLA_N}" transform="translate(0,10)"/><path d="${ORILLA_N}" transform="translate(0,22)" opacity=".5"/>
+  <path d="${ORILLA_S}" transform="translate(0,-10)"/>
  </g>
  <path class="orilla" d="${ORILLA_N} M${ORILLA_S.slice(1)}"/>
 
- <path class="parque" d="M618,72 C700,50 800,60 858,84 L866,236 C780,262 690,256 626,240 Z"/>
- <path class="parque" d="M128,314 C160,300 196,306 206,320 L202,392 C180,404 140,402 126,390 Z"/>
- <g class="solo-antiguo curvas">${curvas}</g>
- <path class="solo-antiguo plumilla" d="${plumilla}"/>
- <g class="solo-antiguo arbol">${arboles}</g>
- <g class="solo-moderno palmas">${palmas}</g>
-
- <path class="solo-antiguo sendero" d="M698,262 C724,236 690,214 718,192 S770,150 748,118"/>
- <path class="solo-antiguo sendero" d="M0,330 C60,320 90,346 128,350"/>
-
- <rect class="puente" x="424" y="470" width="50" height="150" rx="4"/>
- <path class="av" d="M0,262 C260,246 560,284 1000,238"/><path class="av2" d="M0,262 C260,246 560,284 1000,238"/>
- <path class="av" d="M452,0 C440,180 470,360 448,700"/><path class="av2" d="M452,0 C440,180 470,360 448,700"/>
- <path class="av" d="M0,96 C200,120 300,220 452,262"/><path class="av2" d="M0,96 C200,120 300,220 452,262"/>
- <path class="solo-antiguo baranda" d="M424,478v134M474,478v134M424,490h-8M424,600h-8M474,490h8M474,600h8"/>
+ <rect class="solo-antiguo puente" x="426" y="474" width="46" height="142" rx="2"/>
+ <g class="avenidas">${Object.values(AVENIDAS).map(d=>`<path class="av" d="${d}"/>`).join('')}${Object.values(AVENIDAS).map(d=>`<path class="av2" d="${d}"/>`).join('')}</g>
+ <path class="solo-antiguo baranda" d="M426,480v130M472,480v130"/>
 </g>
 
 <g class="rotulos">
- <text class="rot" x="96" y="236">Avenida Central</text>
- <text class="rot" x="472" y="40">Calle Larga</text>
- <text class="rot" x="664" y="240">Parque del cerro</text>
- <text class="rot agua-t solo-moderno" x="140" y="536">Río Claro</text>
- <text class="rot agua-t solo-antiguo"><textPath href="#curso-rio" startOffset="8%">Río Claro</textPath></text>
- <text class="rot agua-t solo-antiguo" style="font-size:13px"><textPath href="#curso-rio" startOffset="64%">Río Claro</textPath></text>
+ ${rotCalles}
+ <text class="rot av-t" x="96" y="240">Avenida Central</text>
+ <text class="rot av-t" transform="translate(470,120) rotate(88)">Calle Larga</text>
+ <text class="rot" x="676" y="40">Parque del cerro</text>
+ <text class="rot agua-t"><textPath href="#curso-rio" startOffset="10%">Río Claro</textPath></text>
+ <text class="rot agua-t solo-antiguo"><textPath href="#curso-rio" startOffset="66%">Río Claro</textPath></text>
 </g>
 
 <g class="solo-antiguo adornos">
- <g class="rosa" transform="translate(888,384)">
-  <circle class="fondo-rosa" r="58"/><circle r="40"/><circle r="33"/>
-  <path class="oscura" d="M0-54L6-6 0 0ZM54 0L6 6 0 0ZM0 54L-6 6 0 0ZM-54 0L-6-6 0 0Z"/>
-  <path class="clara" d="M0-54L-6-6 0 0ZM54 0L6-6 0 0ZM0 54L6 6 0 0ZM-54 0L-6 6 0 0Z"/>
-  <path class="oscura" d="M24-24L3-3 0 0ZM24 24L3 3 0 0ZM-24 24L-3 3 0 0ZM-24-24L-3-3 0 0Z" transform="rotate(8)"/>
-  <text x="0" y="-60" text-anchor="middle">N</text>
+ <g class="rosa" transform="translate(944,86)">
+  <circle class="fondo-rosa" r="30"/><circle r="22"/>
+  <path class="oscura" d="M0-30L5 0H-5Z"/><path class="clara" d="M0 30L5 0H-5Z"/>
+  <path d="M-22 0H22"/>
+  <text x="0" y="-36" text-anchor="middle">N</text>
  </g>
- <g class="cartela" transform="translate(150,28)">
-  <rect width="250" height="58"/><rect x="4" y="4" width="242" height="50"/>
-  <text x="125" y="27" text-anchor="middle">Barrio de ejemplo</text>
-  <path d="M30,42h120M30,39v6M60,40v4M90,39v6M120,40v4M150,39v6"/>
-  <text class="chico" x="160" y="46">un paseo</text>
+ <g class="cartela" transform="translate(160,30)">
+  <rect class="fondo-cartela" x="-8" y="-4" width="236" height="52"/>
+  <text x="110" y="20" text-anchor="middle">Barrio de ejemplo</text>
+  <path d="M40,34h120M40,31v6M80,32v4M120,31v6M160,32v4"/>
+  <text class="chico" x="170" y="38">un paseo</text>
  </g>
- <circle class="mancha" cx="128" cy="190" r="44"/><circle class="mancha" cx="590" cy="660" r="30"/>
 </g>
 <rect class="solo-antiguo" width="1000" height="700" filter="url(#grano)" pointer-events="none"/>
 <rect class="solo-antiguo" width="1000" height="700" fill="url(#vineta)" pointer-events="none"/>
-<g class="solo-antiguo marco"><rect x="6" y="6" width="988" height="688"/><rect x="12" y="12" width="976" height="676"/></g>
+<rect class="solo-antiguo marco" x="6" y="6" width="988" height="688"/>
 </svg>`;
 }
 

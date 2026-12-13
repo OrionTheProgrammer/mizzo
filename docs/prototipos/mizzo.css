@@ -36,58 +36,55 @@ a{color:inherit}
 button{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--acento);outline-offset:2px}
 
-/* ---------- Mapa (común) ---------- */
+/* ---------- Mapa (común; valores del moderno) ---------- */
 .mapa-svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.fondo{fill:var(--calle)}
-.mz{fill:var(--manzana);stroke:var(--borde-mz);stroke-width:1.2}
-.agua{fill:var(--agua)}
-.orilla{fill:none;stroke:#2c6470;stroke-width:1.2}
-.parque{fill:var(--parque);stroke:var(--borde-mz);stroke-width:1.5}
-.av{fill:none;stroke:var(--av);stroke-width:15;stroke-linecap:round}
-.av2{fill:none;stroke:var(--av2);stroke-width:1.2;stroke-dasharray:10 9}
-.puente{fill:#3b434a;stroke:#4c555d;stroke-width:1}
-.rot{font:600 13px var(--fd);fill:var(--rotulo);text-transform:uppercase;letter-spacing:.12em;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.fondo{fill:#1c2024}
+.calles path{fill:none;stroke:#2b3137;stroke-width:7}
+.casas rect{fill:#22272c}
+.parque{fill:#1d2e25}
+.curvas{fill:none;stroke:#263a2f;stroke-width:1}
+.agua{fill:#1a434d}
+.orilla{fill:none;stroke:#25606c;stroke-width:1.2}
+.puente{fill:#3a4249}
+.av{fill:none;stroke:#3a4249;stroke-width:13;stroke-linecap:round}
+.av2{fill:none;stroke:#454e56;stroke-width:9;stroke-linecap:round}
+.rot{font:600 12px var(--fb);fill:#7d858c;letter-spacing:.04em;paint-order:stroke;stroke:#1c2024;stroke-width:3px;stroke-linejoin:round}
+.rot.calle{font-size:10px;fill:#636b72;stroke:#2b3137}
+.rot.av-t{font:600 12px var(--fd);text-transform:uppercase;letter-spacing:.14em;fill:#8f979e}
+.rot.agua-t{fill:#5f949f;stroke:none;font-style:italic;letter-spacing:.24em}
 .solo-antiguo{display:none}
 [data-estilo=antiguo] .solo-antiguo{display:inline}
 [data-estilo=antiguo] .solo-moderno{display:none}
 
-/* Moderno: costa, neón y atardecer */
-.piscinas rect{fill:#3c8a97;opacity:.55}
-.arena{fill:none;stroke:#4a463d;stroke-width:9}
-.palmas g{fill:none;stroke:#3f6a52;stroke-width:1.6;stroke-linecap:round}
-.rot.agua-t{fill:#7fb0ba;stroke:none;font-style:italic;text-transform:none;letter-spacing:.2em}
-
-/* Antiguo: tinta, acuarela y papel */
-[data-estilo=antiguo] .fondo{fill:var(--calle)}
+/* Antiguo: tinta y acuarela sobre papel, con mano liviana */
+[data-estilo=antiguo] .fondo{fill:#ebdfc2}
 [data-estilo=antiguo] .trazo{filter:url(#tinta)}
-[data-estilo=antiguo] .mz{fill:#e2d2a8;stroke-width:.9}
-.casas rect{fill:#4a3826;opacity:.78}
-[data-estilo=antiguo] .agua{fill:#9fb2ab;filter:url(#acuarela);opacity:.85}
-.ondas path{fill:none;stroke:#3e4a44;stroke-width:.9;stroke-dasharray:14 6 3 6}
-[data-estilo=antiguo] .orilla{stroke:#33261b;stroke-width:1.6}
-[data-estilo=antiguo] .parque{fill:#bdb985;stroke:none;filter:url(#acuarela);opacity:.75}
-.curvas ellipse{fill:none;stroke:#6a4f30;stroke-width:.9;opacity:.75}
-.plumilla{fill:none;stroke:#3b2b1d;stroke-width:1.1;stroke-linecap:round}
-.arbol g path:first-child{fill:#9fa16c;stroke:#3b2b1d;stroke-width:1}
-.arbol g path+path{stroke:#3b2b1d;stroke-width:1}
-.sendero{fill:none;stroke:#3b2b1d;stroke-width:1.3;stroke-dasharray:5 4}
-[data-estilo=antiguo] .av{stroke-width:9}
-[data-estilo=antiguo] .av2{stroke-width:5.5;stroke-dasharray:none}
-[data-estilo=antiguo] .puente{fill:var(--calle);stroke:#33261b;stroke-width:1.6}
-.baranda{fill:none;stroke:#33261b;stroke-width:1.2}
-[data-estilo=antiguo] .rot{font:400 15px 'IM Fell English SC',Georgia,serif;letter-spacing:.22em;text-transform:none;stroke:#ece0c0;stroke-width:5px}
-[data-estilo=antiguo] .rot.agua-t{font:italic 17px 'IM Fell English',Georgia,serif;letter-spacing:.5em;fill:#2f4038;stroke:none}
-.rosa circle{fill:none;stroke:#3b2b1d}.rosa .fondo-rosa{fill:#ece0c0;stroke:none;opacity:.85}
-.rosa .oscura{fill:#3b2b1d}.rosa .clara{fill:#efe3c4;stroke:#3b2b1d;stroke-width:.8}
-.rosa text{font:18px 'IM Fell English',Georgia,serif;fill:#3b2b1d}
-.cartela rect{fill:#efe3c4;stroke:#3b2b1d;stroke-width:1.2}
-.cartela rect+rect{fill:none;stroke-width:.6}
-.cartela text{font:19px 'IM Fell English SC',Georgia,serif;letter-spacing:.12em;fill:#33261b}
-.cartela text.chico{font:italic 13px 'IM Fell English',Georgia,serif;letter-spacing:.05em}
-.cartela path{fill:none;stroke:#33261b;stroke-width:1.4}
-.mancha{fill:none;stroke:#7a5428;stroke-width:5;opacity:.12;filter:url(#acuarela)}
-.marco rect{fill:none;stroke:#33261b;stroke-width:2}
-.marco rect+rect{stroke-width:.7}
+[data-estilo=antiguo] .calles path{stroke:none}
+[data-estilo=antiguo] .casas rect{fill:#6b5236;fill-opacity:.55;stroke:#3b2b1d;stroke-width:.8}
+[data-estilo=antiguo] .parque{fill:#c9c497;filter:url(#acuarela);opacity:.7}
+[data-estilo=antiguo] .curvas{stroke:#7a6040;stroke-width:.8;opacity:.8}
+.plumilla{fill:none;stroke:#4a3826;stroke-width:.8;stroke-linecap:round;opacity:.85}
+.arboles{fill:#b4b07e;stroke:#4a3826;stroke-width:.9}
+.sendero{fill:none;stroke:#4a3826;stroke-width:1.1;stroke-dasharray:4 4}
+[data-estilo=antiguo] .agua{fill:#a9b9b1;filter:url(#acuarela)}
+.ondas path{fill:none;stroke:#5c6c64;stroke-width:.8;stroke-dasharray:46 7 12 7}
+[data-estilo=antiguo] .orilla{stroke:#3b2b1d;stroke-width:1.3}
+[data-estilo=antiguo] .puente{fill:#ebdfc2}
+[data-estilo=antiguo] .av{stroke:#3b2b1d;stroke-width:8}
+[data-estilo=antiguo] .av2{stroke:#ebdfc2;stroke-width:5.6}
+.baranda{fill:none;stroke:#3b2b1d;stroke-width:1.2}
+[data-estilo=antiguo] .rot{font:13px 'IM Fell English SC',Georgia,serif;letter-spacing:.16em;fill:#3b2b1d;stroke:#ebdfc2;stroke-width:4px}
+[data-estilo=antiguo] .rot.calle{font:italic 12px 'IM Fell English',Georgia,serif;letter-spacing:.06em;fill:#5a4630;stroke:#ebdfc2}
+[data-estilo=antiguo] .rot.av-t{font:15px 'IM Fell English SC',Georgia,serif;letter-spacing:.2em;text-transform:none}
+[data-estilo=antiguo] .rot.agua-t{font:italic 16px 'IM Fell English',Georgia,serif;letter-spacing:.45em;fill:#3d4f47;stroke:none}
+.rosa circle{fill:none;stroke:#3b2b1d;stroke-width:.8}.rosa .fondo-rosa{fill:#ebdfc2;stroke:none;opacity:.9}
+.rosa path{stroke:#3b2b1d;stroke-width:.8}.rosa .oscura{fill:#3b2b1d}.rosa .clara{fill:#ebdfc2}
+.rosa text{font:15px 'IM Fell English',Georgia,serif;fill:#3b2b1d}
+.cartela .fondo-cartela{fill:#ebdfc2;opacity:.9}
+.cartela text{font:18px 'IM Fell English SC',Georgia,serif;letter-spacing:.12em;fill:#33261b}
+.cartela text.chico{font:italic 12px 'IM Fell English',Georgia,serif;letter-spacing:.04em}
+.cartela path{fill:none;stroke:#33261b;stroke-width:1.1}
+.marco{fill:none;stroke:#3b2b1d;stroke-width:1.2}
 
 .ruta{fill:none;stroke:var(--acento);stroke-width:4;stroke-linecap:round;stroke-dasharray:12 9;animation:ruta 1s linear infinite}
 [data-estilo=antiguo] .ruta{stroke-width:3;stroke-dasharray:2 9;stroke:#8e2418}
