@@ -15,7 +15,7 @@ Las tareas cotidianas se anotan como misiones sobre un mapa real de tu zona, con
 | Contacto | Persona conectada por código o enlace de invitación. |
 | Encargo | Misión que una persona asigna a otra. Se acepta o se rechaza. |
 | Grupo | Conjunto de contactos con misiones compartidas (ej. "Casa"). |
-| Estilo de mapa | Moderno o mapa antiguo (pergamino, tinta sepia, sellos como marcadores). Arte propio. |
+| Estilo de mapa | Moderno (ciudad costera al atardecer, neón) o mapa antiguo (dibujado a mano, tinta y acuarela, sellos como marcadores). Arte propio. |
 
 ## MVP (v0.1)
 
