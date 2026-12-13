@@ -82,9 +82,9 @@ footer{padding:28px max(5vw,16px);border-top:1px solid var(--linea);color:var(--
   <h2>Dos estilos, una misma app</h2>
   <p class="sub">El usuario elige el estilo del mapa en los ajustes. La interfaz completa (tarjetas, botones, tipografía) cambia con él.</p>
   <div class="ident">
-    <div class="estilo" data-estilo="moderno"><h3>Moderno</h3><p>Ciudad costera al atardecer. Índigo de fondo, agua turquesa, palmeras, avenidas de neón y un degradado de rosado a amarillo para lo importante.</p>
+    <div class="estilo" data-estilo="moderno"><h3>Moderno</h3><p>Ciudad costera de noche. Colores planos y oscuros, agua y parques creíbles, y un solo acento coral para lo que requiere acción.</p>
       <div class="sw" id="sw1"></div>
-      <div class="tipo"><span class="d">Big Shoulders</span><span>Figtree para textos largos, listas y formularios.</span></div></div>
+      <div class="tipo"><span class="d">Barlow Semi Condensed</span><span>Figtree para textos largos, listas y formularios.</span></div></div>
     <div class="estilo" data-estilo="antiguo"><h3>Antiguo</h3><p>Mapa del oeste dibujado a mano. Papel gastado, tinta, acuarela en ríos y cerros, sombreado a plumilla y sellos de cera como marcadores.</p>
       <div class="sw" id="sw2"></div>
       <div class="tipo"><span class="d">IM Fell English</span><span>EB Garamond para textos largos, listas y formularios.</span></div></div>
@@ -125,7 +125,7 @@ const PR=[
 $('protos').innerHTML=PR.map(([h,t,d],i)=>`<a class="proto" href="${h}" ${i===1?'data-estilo="antiguo"':''}><div class="vis"><div class="lienzo">${mapaSVG()}${pins}</div></div><h3>${t}</h3><p>${d}</p><span class="ir">Abrir →</span></a>`).join('');
 
 const sw=(el,c)=>{el.innerHTML=c.map(([v,n,t])=>`<div style="background:${v};color:${t}">${n}</div>`).join('')};
-sw($('sw1'),[['#0d0b1f','Noche','#f7f1ff'],['#2a2450','Calles','#f7f1ff'],['#1aa6b7','Agua','#0d0b1f'],['#ff3d8b','Neón','#0d0b1f'],['#ffc93c','Atardecer','#0d0b1f']]);
+sw($('sw1'),[['#111417','Fondo','#eef0f1'],['#2a3035','Calles','#eef0f1'],['#1c4a55','Agua','#eef0f1'],['#1f3329','Parques','#eef0f1'],['#f2546b','Acento','#111417']]);
 sw($('sw2'),[['#e8dbba','Papel','#33261b'],['#9fb2ab','Acuarela','#33261b'],['#bdb985','Cerros','#33261b'],['#8e2418','Lacre','#f4ead3'],['#33261b','Tinta','#f4ead3']]);
 }
 </script>
