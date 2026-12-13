@@ -61,3 +61,7 @@ Ver [SECURITY.md](SECURITY.md). Lo mínimo:
 - La ubicación de la base no sale del dispositivo sin cifrar.
 - Al compartir una misión solo viaja el punto de esa misión.
 - Nunca subir secretos (claves, tokens, `.env`) al repositorio.
+
+## Licencia de las contribuciones
+
+Mizzo usa la licencia [AGPL-3.0-or-later](LICENSE). Al enviar un PR aceptas que tu aporte se publique bajo esa misma licencia.
