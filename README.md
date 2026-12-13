@@ -14,6 +14,7 @@
 ![Plataformas](https://img.shields.io/badge/plataformas-Android%20%C2%B7%20iOS%20%C2%B7%20Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-2f343c)
 ![Tauri 2](https://img.shields.io/badge/Tauri-2-24c8db)
 ![Svelte 5](https://img.shields.io/badge/Svelte-5-ff3e00)
+![Licencia AGPL-3.0](https://img.shields.io/badge/licencia-AGPL--3.0-2f343c)
 
 ![Portada de los prototipos de Mizzo](docs/capturas/portada.png)
 
@@ -134,4 +135,6 @@ Si encuentras una vulnerabilidad, no abras un issue público: repórtala en priv
 
 ## Licencia
 
-Todavía no se elige ([#24](https://github.com/OrionTheProgrammer/mizzo/issues/24)). Mientras tanto el código es visible pero todos los derechos están reservados.
+Mizzo es software libre bajo la [GNU Affero General Public License v3.0 o posterior](LICENSE) (AGPL-3.0-or-later).
+
+Puedes usar, estudiar, modificar y compartir el código. Si distribuyes una versión modificada, o la ofreces a otras personas a través de una red (por ejemplo, como servidor), debes publicar su código fuente bajo la misma licencia.
