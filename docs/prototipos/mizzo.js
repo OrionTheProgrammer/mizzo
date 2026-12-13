@@ -52,7 +52,7 @@ function mapaSVG(){
     if(x>120&&x<200&&y>300&&y<400)continue;
     const w=62-(i*7%11),h=50-(i*5%9),X=x+7,Y=y+7;
     mz+=`<rect class="mz" x="${X}" y="${Y}" width="${w}" height="${h}" rx="3"/>`;
-    if(i%3===0)piscinas+=`<rect x="${X+w-19}" y="${Y+6}" width="13" height="9" rx="2.5"/>`;
+    if(i%5===0)piscinas+=`<rect x="${X+w-17}" y="${Y+6}" width="10" height="7" rx="1.5"/>`;
     // Huellas de casas en el estilo antiguo: dos o tres rectángulos de tinta por manzana.
     const n=2+i%2;for(let k=0;k<n;k++){const cw=10+(i+k*5)%7,ch=8+(i*3+k)%6;
       casas+=`<rect x="${X+5+k*(w-12)/n}" y="${Y+(k%2?h-ch-5:5)}" width="${cw}" height="${ch}"/>`;}
@@ -60,8 +60,7 @@ function mapaSVG(){
   fila(16,430);fila(616,700);
 
   // Palmeras a lo largo de la playa (moderno).
-  const palmas=[[40,442],[130,434],[250,463],[352,486],[560,478],[655,452],[770,428],[880,420],[965,428],
-    [960,566],[860,560],[652,112],[846,120],[700,226],[818,214],[150,336],[186,384],[700,598],[600,616],[350,590],[210,574],[80,594]]
+  const palmas=[[652,112],[846,120],[700,226],[818,214],[150,336],[186,384],[90,440],[560,478],[880,420]]
     .map(([x,y],k)=>`<g transform="translate(${x},${y}) scale(${.9+k%3*.15})"><path d="M0 0q${k%2?2:-2}-7 1-15"/><path d="M1-15q-7-4-12 1M1-15q7-4 12 1M1-15q-4-6-10-6M1-15q4-6 10-6M1-15q-1-6 2-9"/></g>`).join('');
 
   // Cerro: curvas de nivel y sombreado a plumilla del lado sur-este (antiguo).
@@ -83,11 +82,8 @@ function mapaSVG(){
  <filter id="acuarela" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".02 .05" numOctaves="3" seed="9"/><feDisplacementMap in="SourceGraphic" scale="9"/><feGaussianBlur stdDeviation="1.2"/></filter>
  <filter id="grano" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="2"/><feColorMatrix values="0 0 0 0 .32  0 0 0 0 .23  0 0 0 0 .12  0 0 0 -.9 .62"/></filter>
  <filter id="manchas" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".006" numOctaves="4" seed="7"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .32  0 0 0 0 .16  0 0 0 -1.6 .95"/></filter>
- <filter id="brillo" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
  <radialGradient id="vineta" cx="50%" cy="48%" r="72%"><stop offset=".55" stop-color="#5b3e1f" stop-opacity="0"/><stop offset="1" stop-color="#4a3018" stop-opacity=".55"/></radialGradient>
- <linearGradient id="mar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1fc8c8"/><stop offset=".55" stop-color="#1590b0"/><stop offset="1" stop-color="#155a92"/></linearGradient>
- <radialGradient id="ocaso" cx="88%" cy="0%" r="80%"><stop offset="0" stop-color="#ff4f8b" stop-opacity=".30"/><stop offset=".5" stop-color="#ff7a45" stop-opacity=".08"/><stop offset="1" stop-color="#ff7a45" stop-opacity="0"/></radialGradient>
- <path id="curso-rio" d="M0,524 C180,500 300,548 500,550 S820,478 1000,502"/>
+  <path id="curso-rio" d="M0,524 C180,500 300,548 500,550 S820,478 1000,502"/>
 </defs>
 <rect class="fondo" width="1000" height="700"/>
 <rect class="solo-antiguo" width="1000" height="700" filter="url(#manchas)"/>
@@ -104,7 +100,6 @@ function mapaSVG(){
   <path d="${ORILLA_S}" transform="translate(0,-9)"/><path d="${ORILLA_S}" transform="translate(0,-19)" opacity=".6"/>
  </g>
  <path class="orilla" d="${ORILLA_N} M${ORILLA_S.slice(1)}"/>
- <g class="solo-moderno destellos"><path d="M90,520h18M300,540h12M560,560h22M720,520h14M880,500h18M640,540h10M200,548h10"/></g>
 
  <path class="parque" d="M618,72 C700,50 800,60 858,84 L866,236 C780,262 690,256 626,240 Z"/>
  <path class="parque" d="M128,314 C160,300 196,306 206,320 L202,392 C180,404 140,402 126,390 Z"/>
@@ -122,8 +117,6 @@ function mapaSVG(){
  <path class="av" d="M0,96 C200,120 300,220 452,262"/><path class="av2" d="M0,96 C200,120 300,220 452,262"/>
  <path class="solo-antiguo baranda" d="M424,478v134M474,478v134M424,490h-8M424,600h-8M474,490h8M474,600h8"/>
 </g>
-
-<rect class="solo-moderno" width="1000" height="700" fill="url(#ocaso)" pointer-events="none"/>
 
 <g class="rotulos">
  <text class="rot" x="96" y="236">Avenida Central</text>

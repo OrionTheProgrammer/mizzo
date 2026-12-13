@@ -51,7 +51,7 @@ El código de los prototipos está en [`docs/prototipos`](docs/prototipos). Son 
 | **Encargo** | Una misión que le asignas a un contacto. La acepta o la rechaza, y te avisa cuando la cumple. |
 | **Contacto** | Alguien con quien te conectaste por código o enlace de invitación. |
 | **Grupo** | Un conjunto de contactos con misiones compartidas, por ejemplo "Casa". |
-| **Estilo de mapa** | Moderno (ciudad costera con neón) o antiguo (mapa dibujado a mano, tinta y acuarela). Cambia toda la interfaz. |
+| **Estilo de mapa** | Moderno (ciudad costera de noche, sobrio) o antiguo (mapa dibujado a mano, tinta y acuarela). Cambia toda la interfaz. |
 
 ## Funciones
 
