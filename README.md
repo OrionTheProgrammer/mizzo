@@ -32,7 +32,7 @@ También es colaborativa: te conectas con familia o amigos, les encargas misione
 | | |
 |---|---|
 | [![Mapa en estilo moderno](docs/capturas/mapa-moderno.png)](https://oriontheprogrammer.github.io/mizzo/prototipos/mapa.html) | [![Mapa en estilo antiguo](docs/capturas/mapa-antiguo.png)](https://oriontheprogrammer.github.io/mizzo/prototipos/mapa.html#antiguo) |
-| **[Mapa de misiones](https://oriontheprogrammer.github.io/mizzo/prototipos/mapa.html)**: lista, filtros por persona, vista previa al pasar el mouse, tarjeta, ruta, cumplir y subir de nivel. | **Estilo antiguo**: el mismo mapa en pergamino, con ríos rayados y sellos de cera como marcadores. |
+| **[Mapa de misiones](https://oriontheprogrammer.github.io/mizzo/prototipos/mapa.html)**: lista, filtros por persona, vista previa al pasar el mouse, tarjeta, ruta, cumplir y subir de nivel. | **Estilo antiguo**: el mismo mapa dibujado a mano en papel, con acuarela, cerros a plumilla y sellos de cera como marcadores. |
 
 - **[Marcadores](https://oriontheprogrammer.github.io/mizzo/prototipos/marcadores.html)**: anatomía del pin, sus seis estados y las animaciones.
 - **[Pantallas móviles](https://oriontheprogrammer.github.io/mizzo/prototipos/movil.html)**: el mapa dentro de un teléfono, crear una misión y recibir un encargo.
@@ -51,7 +51,7 @@ El código de los prototipos está en [`docs/prototipos`](docs/prototipos). Son 
 | **Encargo** | Una misión que le asignas a un contacto. La acepta o la rechaza, y te avisa cuando la cumple. |
 | **Contacto** | Alguien con quien te conectaste por código o enlace de invitación. |
 | **Grupo** | Un conjunto de contactos con misiones compartidas, por ejemplo "Casa". |
-| **Estilo de mapa** | Moderno (ciudad de noche) o antiguo (pergamino y tinta). Cambia toda la interfaz. |
+| **Estilo de mapa** | Moderno (ciudad costera con neón) o antiguo (mapa dibujado a mano, tinta y acuarela). Cambia toda la interfaz. |
 
 ## Funciones
 
